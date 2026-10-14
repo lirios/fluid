@@ -59,6 +59,9 @@ private slots:
     void segmentedButtonsExposeSelectionAndActivation();
     void tabsExposeSelectionFocusActivationAndBadges();
     void tabsRetainNativeKeyboardLifecycleAndIgnorePhysicalRepeats();
+    void cardsPreservePassiveReadingOrderAndNativeButtonSemantics();
+    void cardsRetainNativeKeyboardLifecycleAndIgnorePhysicalRepeats();
+    void cardsCanceledDragDoesNotReviveOnPhysicalKeyRepeats();
     void splitButtonExposesIndependentActionsAndManagedExpansion();
     void splitButtonCustomPopupExposesBoundExpansion();
     void splitButtonRestoresFocusAfterAccessibleMenuActivation_data();
@@ -956,6 +959,257 @@ void FluidAccessibilityTest::tabsRetainNativeKeyboardLifecycleAndIgnorePhysicalR
         QTest::keyRelease(window, key);
         QCOMPARE(clicked.count(), completed + 1);
         QCOMPARE(released.count(), completed + 1);
+        ++completed;
+    }
+}
+
+void FluidAccessibilityTest::cardsPreservePassiveReadingOrderAndNativeButtonSemantics()
+{
+    QAccessible::setActive(true);
+    QQmlEngine engine;
+    engine.addImportPath(QStringLiteral(FLUID_QML_IMPORT_PATH));
+    QQmlComponent component(&engine);
+    component.setData(R"(
+        import QtQuick
+        import Fluid as MD
+        Window {
+            width: 800; height: 600; visible: true
+            property int cardActivations: 0
+            property int childActivations: 0
+            MD.Card {
+                objectName: "passiveCard"
+                x: 30; y: 30
+                Column {
+                    MD.Label { text: "Article heading" }
+                    MD.Label { text: "Article summary" }
+                    MD.Button { text: "Read article"; onClicked: ++childActivations }
+                    MD.Button { text: "Save article"; onClicked: ++childActivations }
+                }
+            }
+            MD.CardDelegate {
+                id: actionable
+                objectName: "actionableCard"
+                x: 400; y: 30; width: 200; height: 100
+                text: "Open article"
+                contentItem: MD.Label { text: "Custom visual content"; color: actionable.contentColor }
+                onClicked: ++cardActivations
+            }
+            MD.CardDelegate {
+                objectName: "disabledCard"
+                x: 400; y: 200
+                text: "Unavailable article"
+                enabled: false
+                onClicked: ++cardActivations
+            }
+        }
+    )", QUrl(QStringLiteral("inline:card-accessibility.qml")));
+    QTRY_VERIFY_WITH_TIMEOUT(!component.isLoading(), 5000);
+    QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+    QScopedPointer<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *window = qobject_cast<QQuickWindow *>(root.get());
+    QVERIFY(window);
+    QCoreApplication::processEvents();
+    auto *tree = QAccessible::queryAccessibleInterface(window);
+    QVERIFY(tree);
+    auto *passiveObject = root->findChild<QObject *>(QStringLiteral("passiveCard"));
+    auto *cardObject = root->findChild<QQuickItem *>(QStringLiteral("actionableCard"));
+    QVERIFY(passiveObject && cardObject);
+    if (auto *passive = QAccessible::queryAccessibleInterface(passiveObject)) {
+        QVERIFY(passive->role() != QAccessible::Button);
+        QVERIFY(!passive->state().focusable);
+        QVERIFY(!passive->actionInterface()
+                || !passive->actionInterface()->actionNames().contains(
+                        QAccessibleActionInterface::pressAction()));
+    }
+    auto *heading = findAccessible(tree, QStringLiteral("Article heading"));
+    auto *summary = findAccessible(tree, QStringLiteral("Article summary"));
+    auto *read = findAccessible(tree, QStringLiteral("Read article"));
+    auto *save = findAccessible(tree, QStringLiteral("Save article"));
+    auto *card = findAccessible(tree, QStringLiteral("Open article"));
+    auto *disabled = findAccessible(tree, QStringLiteral("Unavailable article"));
+    QVERIFY(heading && summary && read && save && card && disabled);
+    // The passive container retains independently readable content in declaration order.
+    QStringList readingOrder;
+    const auto collectNames = [&](auto &&self, QAccessibleInterface *node) -> void {
+        if (!node || !node->isValid())
+            return;
+        const auto name = node->text(QAccessible::Name);
+        if (name == QStringLiteral("Article heading") || name == QStringLiteral("Article summary")
+                || name == QStringLiteral("Read article") || name == QStringLiteral("Save article")) {
+            readingOrder.append(name);
+            if (node->role() == QAccessible::Button)
+                return;
+        }
+        for (int index = 0; index < node->childCount(); ++index)
+            self(self, node->child(index));
+    };
+    collectNames(collectNames, tree);
+    QCOMPARE(readingOrder, QStringList({QStringLiteral("Article heading"),
+                                       QStringLiteral("Article summary"),
+                                       QStringLiteral("Read article"),
+                                       QStringLiteral("Save article")}));
+    QCOMPARE(actionableButtonCount(tree, true), 4);
+    for (const auto variant : {0, 1, 2}) {
+        QVERIFY(cardObject->setProperty("type", variant));
+        QCOMPARE(card->role(), QAccessible::Button);
+        QCOMPARE(card->text(QAccessible::Name), QStringLiteral("Open article"));
+        QVERIFY(card->state().focusable);
+        QVERIFY(!card->state().checkable);
+        QVERIFY(!card->state().checked);
+        QVERIFY(!card->state().disabled);
+        auto *actions = card->actionInterface();
+        QVERIFY(actions);
+        QVERIFY(actions->actionNames().contains(QAccessibleActionInterface::pressAction()));
+        actions->doAction(QAccessibleActionInterface::pressAction());
+    }
+    QTRY_COMPARE(root->property("cardActivations").toInt(), 3);
+    QCOMPARE(root->property("childActivations").toInt(), 0);
+    for (auto *child : {read, save}) {
+        QCOMPARE(child->role(), QAccessible::Button);
+        QVERIFY(child->actionInterface());
+        child->actionInterface()->doAction(QAccessibleActionInterface::pressAction());
+    }
+    QTRY_COMPARE(root->property("childActivations").toInt(), 2);
+    QCOMPARE(root->property("cardActivations").toInt(), 3);
+    cardObject->forceActiveFocus(Qt::TabFocusReason);
+    QTRY_VERIFY(card->state().focused);
+    QTest::keyPress(window, Qt::Key_Space);
+    QVERIFY(card->state().pressed);
+    QTest::keyRelease(window, Qt::Key_Space);
+    QVERIFY(!card->state().pressed);
+    QTRY_COMPARE(root->property("cardActivations").toInt(), 4);
+    QVERIFY(cardObject->setProperty("text", QStringLiteral("Open renamed article")));
+    QTRY_COMPARE(card->text(QAccessible::Name), QStringLiteral("Open renamed article"));
+    QVERIFY(disabled->state().disabled);
+    QVERIFY(disabled->actionInterface());
+    disabled->actionInterface()->doAction(QAccessibleActionInterface::pressAction());
+    QCOMPARE(root->property("cardActivations").toInt(), 4);
+    QVERIFY(cardObject->setProperty("enabled", false));
+    QVERIFY(card->state().disabled);
+    card->actionInterface()->doAction(QAccessibleActionInterface::pressAction());
+    QCOMPARE(root->property("cardActivations").toInt(), 4);
+}
+
+void FluidAccessibilityTest::cardsRetainNativeKeyboardLifecycleAndIgnorePhysicalRepeats()
+{
+    QQmlEngine engine;
+    engine.addImportPath(QStringLiteral(FLUID_QML_IMPORT_PATH));
+    QQmlComponent component(&engine);
+    component.setData(R"(
+        import QtQuick
+        import Fluid as MD
+        Window {
+            width: 640; height: 480; visible: true
+            property int activations: 0
+            MD.Action { id: open; text: "Open"; onTriggered: ++activations }
+            MD.CardDelegate { objectName: "card"; x: 100; y: 100; action: open }
+            MD.Button { objectName: "outside"; x: 400; y: 100; text: "Outside" }
+        }
+    )", QUrl(QStringLiteral("inline:card-keyboard.qml")));
+    QTRY_VERIFY_WITH_TIMEOUT(!component.isLoading(), 5000);
+    QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+    QScopedPointer<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *window = qobject_cast<QQuickWindow *>(root.get());
+    auto *card = root->findChild<QQuickItem *>(QStringLiteral("card"));
+    auto *outside = root->findChild<QQuickItem *>(QStringLiteral("outside"));
+    QVERIFY(window && card && outside);
+    QSignalSpy pressed(card, SIGNAL(pressed()));
+    QSignalSpy released(card, SIGNAL(released()));
+    QSignalSpy clicked(card, SIGNAL(clicked()));
+    QSignalSpy canceled(card, SIGNAL(canceled()));
+    QVERIFY(pressed.isValid() && released.isValid() && clicked.isValid() && canceled.isValid());
+    int completed = 0;
+    for (const auto key : {Qt::Key_Space, Qt::Key_Return, Qt::Key_Enter}) {
+        card->forceActiveFocus(Qt::TabFocusReason);
+        QTRY_VERIFY(card->hasActiveFocus());
+        QTest::keyPress(window, key);
+        QVERIFY(card->property("pressed").toBool());
+        QCOMPARE(pressed.count(), completed * 2 + 1);
+        QCOMPARE(clicked.count(), completed);
+        for (int repeat = 0; repeat < 3; ++repeat) {
+            QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier, QString(), true);
+            QCoreApplication::sendEvent(window, &release);
+            QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier, QString(), true);
+            QCoreApplication::sendEvent(window, &press);
+            QVERIFY(card->property("pressed").toBool());
+            QCOMPARE(clicked.count(), completed);
+            QCOMPARE(pressed.count(), completed * 2 + 1);
+        }
+        QTest::keyRelease(window, key);
+        QVERIFY(!card->property("pressed").toBool());
+        QVERIFY(!card->property("down").toBool());
+        QCOMPARE(clicked.count(), completed + 1);
+        QCOMPARE(released.count(), completed + 1);
+        QCOMPARE(root->property("activations").toInt(), completed + 1);
+        QTest::keyPress(window, key);
+        outside->forceActiveFocus(Qt::TabFocusReason);
+        QTRY_VERIFY(!card->property("pressed").toBool());
+        QCOMPARE(canceled.count(), completed + 1);
+        QTest::keyRelease(window, key);
+        QCOMPARE(clicked.count(), completed + 1);
+        QCOMPARE(released.count(), completed + 1);
+        ++completed;
+    }
+}
+
+void FluidAccessibilityTest::cardsCanceledDragDoesNotReviveOnPhysicalKeyRepeats()
+{
+    QQmlEngine engine;
+    engine.addImportPath(QStringLiteral(FLUID_QML_IMPORT_PATH));
+    QQmlComponent component(&engine);
+    component.setData(R"(
+        import QtQuick
+        import Fluid as MD
+        Window {
+            width: 640; height: 480; visible: true
+            property int activations: 0
+            MD.Action { id: open; text: "Open"; onTriggered: ++activations }
+            MD.CardDelegate { objectName: "card"; x: 100; y: 100; action: open }
+        }
+    )", QUrl(QStringLiteral("inline:card-drag-keyboard.qml")));
+    QTRY_VERIFY_WITH_TIMEOUT(!component.isLoading(), 5000);
+    QVERIFY2(component.isReady(), qPrintable(component.errorString()));
+    QScopedPointer<QObject> root(component.create());
+    QVERIFY2(root, qPrintable(component.errorString()));
+    auto *window = qobject_cast<QQuickWindow *>(root.get());
+    auto *card = root->findChild<QQuickItem *>(QStringLiteral("card"));
+    QVERIFY(window && card);
+    QSignalSpy clicked(card, SIGNAL(clicked()));
+    QSignalSpy canceled(card, SIGNAL(canceled()));
+    QVERIFY(clicked.isValid() && canceled.isValid());
+
+    int completed = 0;
+    for (const auto key : {Qt::Key_Space, Qt::Key_Return, Qt::Key_Enter}) {
+        card->forceActiveFocus(Qt::TabFocusReason);
+        QTRY_VERIFY(card->hasActiveFocus());
+        QTest::keyPress(window, key);
+        QVERIFY(card->property("pressed").toBool());
+        QVERIFY(card->setProperty("dragged", true));
+        QTRY_VERIFY(!card->property("pressed").toBool());
+        QVERIFY(!card->property("down").toBool());
+        QCOMPARE(canceled.count(), completed + 1);
+        QVERIFY(card->setProperty("dragged", false));
+        for (int repeat = 0; repeat < 3; ++repeat) {
+            QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier, QString(), true);
+            QCoreApplication::sendEvent(window, &release);
+            QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier, QString(), true);
+            QCoreApplication::sendEvent(window, &press);
+            QVERIFY(!card->property("pressed").toBool());
+            QVERIFY(!card->property("down").toBool());
+            QCOMPARE(clicked.count(), completed);
+            QCOMPARE(root->property("activations").toInt(), completed);
+        }
+        QTest::keyRelease(window, key);
+        QVERIFY(!card->property("pressed").toBool());
+        QVERIFY(!card->property("down").toBool());
+        QCOMPARE(clicked.count(), completed);
+        QCOMPARE(root->property("activations").toInt(), completed);
+
+        QTest::keyClick(window, key);
+        QCOMPARE(clicked.count(), completed + 1);
+        QCOMPARE(root->property("activations").toInt(), completed + 1);
         ++completed;
     }
 }

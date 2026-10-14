@@ -10,6 +10,7 @@
 #include "badge.h"
 #include "button.h"
 #include "buttongroup.h"
+#include "card.h"
 #include "checkbox.h"
 #include "colordark.h"
 #include "colorlight.h"
@@ -99,6 +100,9 @@ class Tokens : public QObject
     Q_PROPERTY(Fluid::ButtonGroup buttonGroup READ buttonGroup CONSTANT FINAL)
     Q_PROPERTY(Fluid::SplitButton splitButton READ splitButton CONSTANT FINAL)
 
+    // Component tokens - Cards
+    Q_PROPERTY(Fluid::Card card READ card CONSTANT FINAL)
+
     // Component tokens - Check box
     Q_PROPERTY(Fluid::CheckBox checkBox READ checkBox CONSTANT FINAL)
 
@@ -182,6 +186,8 @@ public:
     SplitButton splitButton() const;
 
     // Component tokens - Check box
+    Card card() const;
+
     CheckBox checkBox() const;
 
     // Component tokens - Radio button
@@ -257,6 +263,7 @@ private:
     Button m_button;
     ButtonGroup m_buttonGroup;
     SplitButton m_splitButton;
+    Card m_card;
     CheckBox m_checkBox;
     RadioButton m_radioButton;
     SegmentedButton m_segmentedButton;

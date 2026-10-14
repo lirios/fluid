@@ -7,6 +7,7 @@ add_executable(tst_fluid_controls
     tst_appbar.qml
     tst_badge.qml
     tst_buttongroup.qml
+    tst_card.qml
     tst_clipboard.qml
     tst_color.qml
     tst_colortokens.qml
@@ -41,7 +42,7 @@ add_executable(tst_fluid_controls
 target_compile_definitions(tst_fluid_controls PRIVATE
     QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
-target_link_libraries(tst_fluid_controls PRIVATE Qt6::Qml Qt6::QuickTest)
+target_link_libraries(tst_fluid_controls PRIVATE Qt6::Gui Qt6::Qml Qt6::QuickTest)
 
 if (WIN32)
     set(_extra_args -platform offscreen)

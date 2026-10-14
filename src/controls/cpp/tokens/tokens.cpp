@@ -91,6 +91,11 @@ SplitButton Tokens::splitButton() const
     return m_splitButton;
 }
 
+Card Tokens::card() const
+{
+    return m_card;
+}
+
 // Component tokens - Check box
 CheckBox Tokens::checkBox() const
 {

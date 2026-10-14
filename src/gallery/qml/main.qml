@@ -55,6 +55,18 @@ MD.ApplicationWindow {
                     "source": "Components.qml"
                 },
                 {
+                    "name": qsTr("Cards"),
+                    "source": "Cards.qml"
+                },
+                {
+                    "name": qsTr("Card anatomy"),
+                    "source": "CardAnatomy.qml"
+                },
+                {
+                    "name": qsTr("Card collections"),
+                    "source": "CardCollections.qml"
+                },
+                {
                     "name": qsTr("Button Groups"),
                     "source": "ButtonGroups.qml"
                 },

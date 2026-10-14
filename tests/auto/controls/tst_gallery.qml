@@ -99,6 +99,9 @@ TestCase {
         pages.push(["split-buttons", "SplitButtons.qml"]);
         pages.push(["badges", "Badges.qml"]);
         pages.push(["tabs", "Tabs.qml"]);
+        pages.push(["cards", "Cards.qml"]);
+        pages.push(["card-anatomy", "CardAnatomy.qml"]);
+        pages.push(["card-collections", "CardCollections.qml"]);
         const rows = [];
         for (const page of pages) {
             rows.push({
@@ -593,6 +596,439 @@ TestCase {
         verify(line);
         return line;
     }
+    function test_cardsGallerySectionsStayContained_data() {
+        const rows = [];
+        for (const width of [480, 600, 720, 839, 840, 960, 1096, 1199, 1200, 1280, 1600]) {
+            for (const statusVisible of [false, true])
+                rows.push({tag: width + (statusVisible ? "-status" : "-idle"), width, statusVisible});
+        }
+        return rows;
+    }
+
+    function test_cardAnatomyExamples_data() {
+        return [{tag: "compact", width: 480}, {tag: "medium", width: 720},
+                {tag: "wide", width: 1280}];
+    }
+
+    function test_cardAnatomyExamples(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/CardAnatomy.qml"));
+        tryCompare(component, "status", Component.Ready);
+        const page = createTemporaryObject(component, testCase, {width: data.width, height: 700});
+        verify(page);
+        verify(waitForPolish(page.Window.window));
+        const diagram = findChild(page, "card-anatomy-container");
+        verify(diagram instanceof MD.Card);
+        compare(diagram.focusPolicy, Qt.NoFocus);
+        for (let number = 1; number <= 6; ++number)
+            verify(findChild(page, "card-anatomy-callout-" + number));
+        for (const part of ["media", "headline", "subhead", "supporting", "actions"])
+            verify(findChild(page, "card-anatomy-" + part));
+        const concert = findChild(page, "card-concert-example");
+        const music = findChild(page, "card-music-example");
+        verify(concert && music);
+        compare(concert.type, MD.Card.Elevated);
+        compare(concert.hasMedia, true);
+        tryCompare(findChild(concert, "storyCardMedia"), "status", Image.Ready);
+        const mask = findChild(concert, "cardContentMask");
+        verify(mask);
+        tryCompare(mask, "mappingValid", true);
+        verify(concert.height >= findChild(concert, "storyCardMedia").height);
+        compare(music.hasMedia, false);
+        compare(music.headline, qsTr("Play\nrelaxing songs"));
+        findChild(concert, "storyCardPrimaryAction").clicked();
+        compare(page.statusText, qsTr("Tickets selected for Glass Souls"));
+        findChild(music, "storyCardPrimaryAction").clicked();
+        compare(page.statusText, qsTr("Relaxing songs selected"));
+        const examples = findChild(page, "card-anatomy-examples");
+        for (const card of [concert, music]) {
+            const position = card.mapToItem(examples.contentItem, 0, 0);
+            verify(position.x + card.width <= examples.availableWidth + 0.5);
+        }
+    }
+
+    function test_cardCollectionBehaviors_data() { return test_cardAnatomyExamples_data(); }
+
+    function test_cardShowcaseGeometry_data() {
+        const rows = [];
+        for (const file of ["CardAnatomy.qml", "CardCollections.qml"]) {
+            for (const width of [480, 600, 720, 840, 1096, 1280, 1920, 2560])
+                rows.push({tag: file + "-" + width, file, width});
+        }
+        return rows;
+    }
+
+    function test_cardShowcaseGeometry(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/" + data.file));
+        tryCompare(component, "status", Component.Ready);
+        const page = createTemporaryObject(component, testCase, {width: data.width, height: 760});
+        verify(page);
+        verify(waitForPolish(page.Window.window));
+        const names = data.file === "CardAnatomy.qml"
+                    ? ["card-anatomy-section", "card-anatomy-examples"]
+                    : ["card-collection-controls", "card-collection-section"];
+        for (const name of names) {
+            const section = findChild(page, name);
+            verify(section);
+            const point = section.mapToItem(page, 0, 0);
+            verify(point.x >= -0.5 && point.x + section.width <= page.width + 0.5,
+                   name + " remains within the viewport");
+        }
+        if (data.file === "CardCollections.qml") {
+            const section = findChild(page, "card-collection-section");
+            for (const record of page.visibleEntries) {
+                const entry = findChild(page, "collection-entry-" + record.uid);
+                const position = entry.mapToItem(section.contentItem, 0, 0);
+                verify(position.x >= -0.5 && position.x + entry.width <= section.availableWidth + 0.5,
+                       record.uid + " remains within the collection");
+                const card = findChild(entry, "collection-card-" + record.uid);
+                verify(card.width <= card.preferredCardWidth * (card.horizontal ? 2 : 1) + 0.5,
+                       "cards do not stretch across an expanded viewport");
+            }
+        }
+    }
+
+    function test_cardStoryHorizontalMirroring() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/GalleryStoryCard.qml"));
+        tryCompare(component, "status", Component.Ready);
+        const card = createTemporaryObject(component, testCase, {
+            width: 480, headline: "Music", horizontal: true,
+            mediaSource: Qt.resolvedUrl("../../../src/gallery/qml/images/concert.png")
+        });
+        verify(card);
+        card.LayoutMirroring.enabled = true;
+        card.LayoutMirroring.childrenInherit = true;
+        verify(waitForPolish(card.Window.window));
+        const media = findChild(card, "storyCardMedia");
+        const headline = findChild(card, "storyCardHeadline");
+        verify(media.mapToItem(card, 0, 0).x > headline.mapToItem(card, 0, 0).x,
+               "RTL places the thumbnail on the logical leading side");
+        compare(headline.effectiveHorizontalAlignment, Text.AlignRight);
+    }
+
+    function test_cardStoryPhotoClipping() {
+        if (!fluidTestGpuImages)
+            skip("Requires FLUID_TEST_GPU_IMAGES=1 and a graphical GPU backend");
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/GalleryStoryCard.qml"));
+        tryCompare(component, "status", Component.Ready);
+        const card = createTemporaryObject(component, testCase, {
+            width: 360, headline: "Concert",
+            mediaSource: Qt.resolvedUrl("../../../src/gallery/qml/images/concert.png")
+        });
+        verify(card);
+        tryCompare(findChild(card, "storyCardMedia"), "status", Image.Ready);
+        tryCompare(findChild(card, "cardContentMask"), "mappingValid", true);
+        verify(waitForRendering(card));
+        const image = grabImage(card);
+        // grabImage samples the window behind the item, so an outside corner is
+        // the white test-window background rather than a transparent pixel.
+        const corner = image.pixel(0, 0);
+        verify(corner.r > 0.99 && corner.g > 0.99 && corner.b > 0.99,
+               "photo must not fill the rounded outside corner");
+        const inside = image.pixel(image.width / 2, 30);
+        verify(inside.a > 0.99 && (inside.r < 0.95 || inside.g < 0.95 || inside.b < 0.95),
+               "photo remains visible inside the container");
+    }
+
+    function test_cardCollectionBehaviors(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/CardCollections.qml"));
+        tryCompare(component, "status", Component.Ready);
+        const page = createTemporaryObject(component, testCase, {width: data.width, height: 700});
+        verify(page);
+        verify(waitForPolish(page.Window.window));
+        compare(page.visibleCount, 6);
+        const grid = findChild(page, "card-collection-grid");
+        verify(grid);
+        if (data.width < 840) compare(grid.columns, 1);
+        else verify(grid.columns > 1);
+        const first = findChild(page, "collection-card-glass");
+        verify(first);
+        compare(first.horizontal, data.width < 840);
+        compare(findChild(first, "cardBackground").elevation, 1);
+        const earlier = findChild(page, "collection-earlier-glass");
+        compare(earlier.enabled, false);
+        tryCompare(earlier.contentItem, "opacity", MD.Tokens.button.disabledLabelTextOpacity);
+        findChild(page, "collection-pickup-glass").clicked();
+        compare(page.pickedUpId, "glass");
+        compare(first.dragged, true);
+        compare(findChild(first, "cardBackground").elevation, 8);
+        findChild(page, "collection-pickup-glass").clicked();
+        compare(first.dragged, false);
+        findChild(page, "collection-expand-glass").clicked();
+        compare(first.expanded, true);
+        verify(findChild(first, "storyCardDetails").visible);
+        findChild(page, "collection-expand-glass").clicked();
+        compare(first.expanded, false);
+        findChild(page, "collection-open-glass").clicked();
+        compare(page.selectedEntry.uid, "glass");
+        verify(findChild(page, "card-collection-details").visible);
+        verify(!findChild(page, "card-collection-section").visible);
+        tryCompare(findChild(page, "card-detail-back"), "activeFocus", true);
+        findChild(page, "card-detail-back").clicked();
+        compare(page.selectedEntry, null);
+        tryCompare(findChild(page, "collection-open-glass"), "activeFocus", true);
+        findChild(page, "card-filter-live").clicked();
+        compare(page.visibleCount, 3);
+        for (const record of page.visibleEntries) compare(record.category, "Live");
+        findChild(page, "card-sort").clicked();
+        compare(page.visibleEntries[0].uid, "city");
+        findChild(page, "collection-later-city").clicked();
+        compare(page.alphabetical, false);
+        compare(page.visibleEntries[0].uid, "glass");
+        compare(page.visibleEntries[1].uid, "city");
+        findChild(page, "card-reset").clicked();
+        tryCompare(page, "visibleCount", 6);
+        findChild(page, "collection-later-glass").clicked();
+        compare(page.entries[1].uid, "glass");
+        findChild(page, "collection-dismiss-glass").clicked();
+        compare(page.visibleCount, 5);
+        findChild(page, "card-reset").clicked();
+        compare(page.visibleCount, 6);
+        findChild(page, "card-layout-carousel").clicked();
+        verify(waitForPolish(page.Window.window));
+        const carousel = findChild(page, "card-collection-carousel");
+        verify(carousel.visible);
+        verify(carousel.contentWidth > carousel.width);
+    }
+
+    function test_cardCollectionChoices() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/CardCollections.qml"));
+        tryCompare(component, "status", Component.Ready);
+        const page = createTemporaryObject(component, testCase, {width: 720, height: 760});
+        verify(page);
+        verify(waitForPolish(page.Window.window));
+        for (const mode of ["Adaptive", "Grid", "List", "Carousel"]) {
+            const choice = findChild(page, "card-layout-" + mode.toLowerCase());
+            mouseClick(choice);
+            compare(page.layoutMode, mode);
+            mouseClick(choice);
+            compare(choice.checked, true, "clicking the active layout retains its selection");
+            for (const other of ["Adaptive", "Grid", "List", "Carousel"])
+                compare(findChild(page, "card-layout-" + other.toLowerCase()).checked, other === mode);
+        }
+        for (const category of ["All", "Live", "Chill"]) {
+            const choice = findChild(page, "card-filter-" + category.toLowerCase());
+            mouseClick(choice);
+            compare(page.categoryFilter, category);
+            mouseClick(choice);
+            compare(choice.checked, true, "clicking the active filter retains its selection");
+        }
+    }
+
+    function test_cardCollectionGestures() {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/CardCollections.qml"));
+        tryCompare(component, "status", Component.Ready);
+        const page = createTemporaryObject(component, testCase, {width: 480, height: 760});
+        verify(page);
+        verify(waitForPolish(page.Window.window));
+        let card = findChild(page, "collection-card-glass");
+        verify(card);
+        mouseDrag(card, 40, 40, card.width / 2, 0, Qt.LeftButton);
+        tryCompare(page, "visibleCount", 5);
+        verify(!page.entries.some(entry => entry.uid === "glass"));
+        page.resetCollection();
+        verify(waitForPolish(page.Window.window));
+        findChild(page, "collection-pickup-glass").clicked();
+        card = findChild(page, "collection-card-glass");
+        mouseDrag(card, 40, 40, 0, card.height / 2, Qt.LeftButton);
+        tryVerify(() => page.entries[1].uid === "glass");
+        compare(page.pickedUpId, "");
+        page.layoutMode = "Carousel";
+        verify(waitForPolish(page.Window.window));
+        const carousel = findChild(page, "card-collection-carousel");
+        card = findChild(page, "collection-card-relax");
+        verify(card);
+        const count = page.visibleCount;
+        mouseDrag(carousel, carousel.width - 40, 40, -160, 0, Qt.LeftButton);
+        tryVerify(() => carousel.contentX > 0);
+        compare(page.visibleCount, count);
+    }
+
+    function test_cardsGalleryCollectionGaps_data() {
+        return [{tag: "compact", width: 480}, {tag: "expanded", width: 960},
+                {tag: "wide", width: 1280}];
+    }
+
+    function test_cardsGalleryCollectionGaps(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/Cards.qml"));
+        tryCompare(component, "status", Component.Ready);
+        const page = createTemporaryObject(component, testCase, {width: data.width, height: 700});
+        verify(page);
+        verify(waitForPolish(page.Window.window));
+        for (const name of ["cards-passive-collection", "cards-actionable-collection",
+                            "cards-media-collection", "cards-direction-collection"]) {
+            const collection = findChild(page, name);
+            verify(collection, name);
+            const cards = collection.children.filter(item => item instanceof MD.Card
+                                                            || item instanceof MD.CardDelegate);
+            verify(cards.length >= 2, name + " contains adjacent cards");
+            for (let index = 1; index < cards.length; ++index) {
+                const previous = cards[index - 1];
+                const current = cards[index];
+                const horizontalGap = current.x - previous.x - previous.width;
+                if (Math.abs(current.y - previous.y) < 0.5) {
+                    fuzzyCompare(horizontalGap, 8, 0.5, name + " horizontal edge gap");
+                } else {
+                    let rowBottom = previous.y + previous.height;
+                    for (let preceding = index - 2; preceding >= 0; --preceding) {
+                        if (Math.abs(cards[preceding].y - previous.y) >= 0.5)
+                            break;
+                        rowBottom = Math.max(rowBottom,
+                                             cards[preceding].y + cards[preceding].height);
+                    }
+                    const rowGap = current.y - rowBottom;
+                    verify(rowGap >= -0.5 && rowGap <= 8.5,
+                           name + " wrapped row gap is at most 8dp");
+                }
+            }
+        }
+    }
+
+    function test_cardsGallerySectionsStayContained(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/Cards.qml"));
+        tryCompare(component, "status", Component.Ready);
+        const page = createTemporaryObject(component, testCase, {width: data.width, height: 700});
+        verify(page);
+        verify(waitForPolish(page.Window.window));
+        if (data.statusVisible)
+            findChild(page, "cards-drag-alternative").clicked();
+        verify(waitForPolish(page.Window.window));
+        function verifySections() {
+            const rectangles = [];
+            for (const name of ["cards-passive-variants", "cards-actionable-variants",
+                                "cards-media-composition", "cards-responsive-width",
+                                "cards-composition-directions", "cards-application-behavior",
+                                "cards-theme-switch", "cards-status"]) {
+                const item = findChild(page, name);
+                verify(item, name);
+                if (!item.visible)
+                    continue;
+                const position = item.mapToItem(page, 0, 0);
+                verify(position.x >= -0.5, name + " starts inside the page");
+                verify(position.x + item.width <= page.width + 0.5,
+                       name + " exceeds page width " + page.width + ": x=" + position.x
+                       + ", width=" + item.width);
+                for (const other of rectangles) {
+                    const overlapX = Math.min(position.x + item.width, other.x + other.width)
+                                   - Math.max(position.x, other.x);
+                    const overlapY = Math.min(position.y + item.height, other.y + other.height)
+                                   - Math.max(position.y, other.y);
+                    verify(overlapX <= 0.5 || overlapY <= 0.5,
+                           name + " overlaps " + other.name);
+                }
+                rectangles.push({name, x: position.x, y: position.y,
+                                 width: item.width, height: item.height});
+            }
+        }
+        verifySections();
+        for (const width of [600, 840, 1200, data.width]) {
+            page.width = width;
+            verify(waitForPolish(page.Window.window));
+            verifySections();
+        }
+    }
+
+    function test_cardsGalleryExamples_data() {
+        return [{tag: "compact", width: 480}, {tag: "wide", width: 1280}];
+    }
+
+    function test_cardsGalleryExamples(data) {
+        const component = Qt.createComponent(Qt.resolvedUrl("../../../src/gallery/qml/Cards.qml"));
+        tryCompare(component, "status", Component.Ready);
+        verify(component.status === Component.Ready, component.errorString());
+        const page = createTemporaryObject(component, testCase, {width: data.width, height: 700});
+        verify(page);
+        verify(waitForPolish(page.Window.window), "the initial card layout finishes polishing");
+        compare(findChild(page, "galleryPageHeadline").text, qsTr("Cards"));
+        for (const variant of [{name: "filled", type: MD.Card.Filled},
+                               {name: "elevated", type: MD.Card.Elevated},
+                               {name: "outlined", type: MD.Card.Outlined}]) {
+            const passive = findChild(page, "cards-" + variant.name + "-passive");
+            const actionable = findChild(page, "cards-" + variant.name + "-actionable");
+            verify(passive && actionable);
+            compare(passive.type, variant.type);
+            compare(passive.focusPolicy, Qt.NoFocus);
+            compare(passive.leftPadding, 16);
+            compare(passive.rightPadding, 16);
+            compare(passive.topPadding, 16);
+            compare(passive.bottomPadding, 16);
+            compare(actionable.type, variant.type);
+            compare(actionable.focusPolicy, Qt.StrongFocus);
+            verify(actionable.text.length > 0);
+            tryVerify(() => passive.width > 0 && passive.height > 0
+                      && actionable.width > 0 && actionable.height > 0);
+            actionable.clicked();
+            verify(findChild(page, "cards-status").text.length > 0);
+        }
+        const disabled = findChild(page, "cards-disabled");
+        const media = findChild(page, "cards-fullbleed");
+        const dragged = findChild(page, "cards-dragged-preview");
+        const alternative = findChild(page, "cards-drag-alternative");
+        const rtl = findChild(page, "cards-rtl");
+        const responsive = findChild(page, "cards-responsive-card");
+        verify(disabled && media && dragged && alternative && rtl && responsive);
+        const dragSection = findChild(page, "cards-application-behavior");
+        const explanation = findChild(page, "cards-drag-explanation");
+        verify(dragSection && explanation);
+        function verifyDragContainment() {
+            for (const item of [dragged, explanation]) {
+                const position = item.mapToItem(dragSection.contentItem, 0, 0);
+                verify(position.x >= -0.5, item.objectName + " starts inside its section");
+                verify(position.x + item.width <= dragSection.availableWidth + 0.5,
+                       item.objectName + " ends inside its section");
+            }
+        }
+        verifyDragContainment();
+        compare(disabled.enabled, false);
+        compare(media.leftPadding, 0);
+        compare(media.rightPadding, 0);
+        compare(media.topPadding, 0);
+        compare(media.bottomPadding, 0);
+        compare(dragged.dragged, true);
+        compare(dragged.focusPolicy, Qt.NoFocus);
+        const visual = findChild(dragged, "cardBackground");
+        verify(visual);
+        compare(visual.elevation, 8);
+        compare(rtl.LayoutMirroring.enabled, true);
+        alternative.clicked();
+        compare(findChild(page, "cards-status").text, qsTr("Move action selected"));
+        tryVerify(() => responsive.width > 0 && responsive.width < page.width);
+        const width = responsive.width;
+        page.width = data.width === 480 ? 1280 : 480;
+        verify(waitForPolish(page.Window.window), "the resized card layout finishes polishing");
+        tryVerify(() => data.width === 480 ? responsive.width > width : responsive.width < width);
+        verifyDragContainment();
+
+        const inheritedToggle = findChild(page, "cards-inherited-theme");
+        const localToggle = findChild(page, "cards-local-theme");
+        const localCard = findChild(page, "cards-runtime-theme-card");
+        const inheritedCard = findChild(page, "cards-filled-passive");
+        verify(inheritedToggle && localToggle && localCard && inheritedCard);
+        const canvas = findChild(page, "cards-theme-canvas");
+        const themeSection = findChild(page, "cards-theme-switch");
+        verify(canvas && themeSection);
+        function verifyCanvasColor() {
+            for (const channel of ["r", "g", "b", "a"])
+                fuzzyCompare(canvas.color[channel], page.MD.Style.surfaceColor[channel], 0.005,
+                             "gallery canvas follows the inherited surface " + channel);
+        }
+        verifyCanvasColor();
+        inheritedToggle.checked = true;
+        inheritedToggle.toggled();
+        tryCompare(inheritedCard.MD.Style, "theme", MD.Style.Dark);
+        compare(themeSection.MD.Style.theme, MD.Style.Dark);
+        verifyCanvasColor();
+        compare(localCard.MD.Style.theme, MD.Style.Light);
+        localToggle.checked = true;
+        localToggle.toggled();
+        tryCompare(localCard.MD.Style, "theme", MD.Style.Dark);
+        inheritedToggle.checked = false;
+        inheritedToggle.toggled();
+        tryCompare(inheritedCard.MD.Style, "theme", MD.Style.Light);
+        compare(themeSection.MD.Style.theme, MD.Style.Light);
+        verifyCanvasColor();
+        compare(localCard.MD.Style.theme, MD.Style.Dark);
+    }
+
     function test_badgeGalleryBoundState_data() {
         return [{tag: "compact", width: 480}, {tag: "medium", width: 720},
                 {tag: "large", width: 1280}];

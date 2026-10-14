@@ -42,6 +42,7 @@ TestCase {
     function test_press_and_release() {
         const surface = createTemporaryObject(surfaceComponent, testCase);
         const ripple = surface.ripple;
+        compare(ripple.pressOpacity, 0.12);
         compare(ripple._shaderOpacity, 0);
         mousePress(surface.input, 20, 30);
         verify(ripple.pressed);
@@ -70,6 +71,17 @@ TestCase {
         ripple.stateOpacity = 0;
         compare(background.opacity, 0);
         compare(ripple._shaderOpacity, 0);
+    }
+
+    function test_componentPressOpacityOverride() {
+        const surface = createTemporaryObject(surfaceComponent, testCase);
+        const ripple = surface.ripple;
+        ripple.pressOpacity = MD.Tokens.state.pressedStateLayerOpacity;
+        mousePress(surface.input, 20, 30);
+        compare(ripple._shaderOpacity, 0.10);
+        compare(stateLayer(ripple).opacity, 0.10);
+        mouseRelease(surface.input, 20, 30);
+        tryCompare(ripple, "_shaderOpacity", 0);
     }
 
     function test_repress_interrupts_release() {

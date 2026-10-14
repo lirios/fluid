@@ -3,6 +3,8 @@ set(LIBNAME FluidPrivate)
 # Source files
 set(_sources
     badgetext.cpp badgetext.h
+    carddelegatebase.cpp carddelegatebase.h
+    cardpressguard.cpp cardpressguard.h
     iconimage.cpp iconimage.h
     shortcututils.cpp shortcututils.h
     tabkeybridge.cpp tabkeybridge.h
@@ -34,6 +36,9 @@ set_target_properties(${LIBNAME} PROPERTIES
     AUTORCC ON
     AUTOUIC ON
 )
+# Card helpers preserve native ItemDelegate interaction and cancel its presses.
+find_package(Qt6 6.12 REQUIRED COMPONENTS QuickTemplates2Private)
+
 target_link_libraries(${LIBNAME}
     PRIVATE
         Qt6::Core
@@ -45,6 +50,7 @@ target_link_libraries(${LIBNAME}
         # IconImage extends Qt Quick's image loader and renderer.
         Qt6::QuickPrivate
         Qt6::QuickControls2
+        Qt6::QuickTemplates2Private
 )
 if(LINUX AND NOT ANDROID)
     find_package(Wayland 1.15 COMPONENTS Client REQUIRED)
@@ -77,6 +83,7 @@ qt_add_qml_module(${LIBNAME}
         QtQuick.Layouts
     DEPENDENCIES
         QtQuick
+        QtQuick.Templates
 )
 
 # Install library

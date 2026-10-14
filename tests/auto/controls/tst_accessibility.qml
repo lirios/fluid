@@ -282,6 +282,50 @@ TestCase {
         }
     }
 
+    Component {
+        id: cardsComponent
+        Item {
+            width: testCase.width
+            height: testCase.height
+            property alias passive: passive
+            property alias childAction: childAction
+            property alias actionable: actionable
+            MD.Card {
+                id: passive
+                MD.Button { id: childAction; text: "Independent card action" }
+            }
+            MD.CardDelegate {
+                id: actionable
+                x: 400
+                text: "Open article"
+                contentItem: MD.Label { text: "Custom visual content"; color: actionable.contentColor }
+            }
+        }
+    }
+
+    function test_card_template_semantics_and_custom_content() {
+        const host = createTemporaryObject(cardsComponent, testCase);
+        verify(host);
+        compare(host.passive.focusPolicy, Qt.NoFocus);
+        compare(host.childAction.focusPolicy, Qt.StrongFocus);
+        compare(host.actionable.focusPolicy, Qt.StrongFocus);
+        compare(host.actionable.text, "Open article");
+        verify(!host.actionable.checkable);
+        verify(!host.actionable.checked);
+        // Native names, role, disabled/pressed/focused states and passive
+        // child reading order are verified through QAccessible in C++.
+        host.actionable.forceActiveFocus(Qt.TabFocusReason);
+        tryVerify(() => host.actionable.activeFocus);
+        verify(findChild(host.actionable, "cardFocusIndicator").visible);
+        host.actionable.enabled = false;
+        verify(!findChild(host.actionable, "cardFocusIndicator").visible);
+        for (const channel of ["r", "g", "b", "a"])
+            fuzzyCompare(host.actionable.contentItem.color[channel],
+                         host.actionable.contentColor[channel], 0.005,
+                         "custom content applies the effective color " + channel);
+        compare(host.actionable.contentItem.opacity, 1);
+    }
+
     function test_tabs_structured_semantics() {
         const bar = createTemporaryObject(tabsComponent, testCase);
         verify(bar);

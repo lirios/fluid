@@ -187,7 +187,7 @@ P.BaseButton {
             when: !control.enabled
 
             PropertyChanges {
-                state {
+                visualState {
                     containerColor: {
                         switch (control.type) {
                         case P.BaseButton.Type.Elevated:
@@ -223,7 +223,7 @@ P.BaseButton {
             when: control.hovered && control.enabled
 
             PropertyChanges {
-                state {
+                visualState {
                     labelColor: {
                         switch (control.type) {
                         case P.BaseButton.Type.Elevated:
@@ -261,7 +261,7 @@ P.BaseButton {
             when: control.visualFocus && control.enabled
 
             PropertyChanges {
-                state {
+                visualState {
                     labelColor: {
                         switch (control.type) {
                         case P.BaseButton.Type.Elevated:
@@ -300,7 +300,7 @@ P.BaseButton {
             when: control.down && control.enabled
 
             PropertyChanges {
-                state {
+                visualState {
                     labelColor: {
                         switch (control.type) {
                         case P.BaseButton.Type.Elevated:

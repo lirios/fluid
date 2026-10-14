@@ -13,6 +13,11 @@ qt_add_resources(FluidGallery "gallery"
         qml/AppBars.qml
         qml/Badges.qml
         qml/ButtonGroups.qml
+        qml/Cards.qml
+        qml/CardAnatomy.qml
+        qml/CardCollections.qml
+        qml/GalleryStoryCard.qml
+        qml/images/concert.png
         qml/Colors.qml
         qml/Components.qml
         qml/Divider.qml

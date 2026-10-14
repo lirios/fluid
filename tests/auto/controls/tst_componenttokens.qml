@@ -135,6 +135,45 @@ Item {
             });
         }
 
+        function test_cardTokens() {
+            const token = MD.Tokens.card;
+            const variants = [
+                {name: "elevated", elevations: [1, 1, 3, 1, 1, 8], levels: [1, 1, 2, 1, 1, 4]},
+                {name: "filled", elevations: [0, 0, 1, 0, 0, 6], levels: [0, 0, 1, 0, 0, 3]},
+                {name: "outlined", elevations: [0, 0, 1, 0, 0, 6], levels: [0, 0, 1, 0, 0, 3]}
+            ];
+            const states = ["", "Disabled", "Hover", "Focus", "Pressed", "Dragged"];
+            const opacities = {Hover: 0.08, Focus: 0.10, Pressed: 0.10, Dragged: 0.16};
+            for (const variant of variants) {
+                verifyShape(token[variant.name + "ContainerShape"], [12, 12, 12, 12],
+                            variant.name + "ContainerShape");
+                verifyShape(token[variant.name + "ContainerShape"], MD.Tokens.shape.cornerMedium,
+                            variant.name + " system shape");
+                for (let index = 0; index < states.length; ++index) {
+                    const name = variant.name + states[index] + "ContainerElevation";
+                    compare(token[name], variant.elevations[index], name);
+                    compare(token[name], MD.Tokens.elevation["level" + variant.levels[index]],
+                            name + " delegates to system elevation");
+                }
+                for (const state in opacities) {
+                    const name = variant.name + state + "StateLayerOpacity";
+                    compare(token[name], opacities[state], name);
+                    compare(token[name], MD.Tokens.state[state.toLowerCase() + "StateLayerOpacity"],
+                            name + " delegates to system state");
+                }
+                compare(token[variant.name + "IconSize"], 24, variant.name + "IconSize");
+            }
+            verifyValues(token, {
+                elevatedDisabledContainerOpacity: 0.38,
+                filledDisabledContainerOpacity: 0.38,
+                disabledContentOpacity: 0.38,
+                outlinedOutlineWidth: 1,
+                outlinedDisabledOutlineOpacity: 0.12,
+                leadingPadding: 16,
+                trailingPadding: 16
+            });
+        }
+
         function test_splitButtonTokens() {
             const token = MD.Tokens.splitButton;
             const suffixes = ["ExtraSmall", "Small", "Medium", "Large", "ExtraLarge"];

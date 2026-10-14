@@ -23,6 +23,7 @@ void registerEnumOwners()
         { "AppBarAction", "components" },
         { "BaseAppBar", "internal" },
         { "Badge", "components" },
+        { "Card", "components" },
         { "FAB", "components" },
         { "ExposedDropdownMenu", "components" },
         { "FabMenu", "components" },

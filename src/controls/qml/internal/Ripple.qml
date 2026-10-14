@@ -24,6 +24,7 @@ Item {
     Accessible.ignored: true
 
     // ---- Public Ripple API ----
+    property real pressOpacity: 0.12
     property real stateOpacity: 0
     property bool pressed: false
     property real pressX: width / 2
@@ -207,8 +208,8 @@ Item {
         if (pressed) {
             releaseAnim.stop();
             m_fade.stop();
-            m_back.opacity = 0.12;
-            root._runtimeOpacity = 0.12;
+            m_back.opacity = root.pressOpacity;
+            root._runtimeOpacity = root.pressOpacity;
             pressAnim.start();
         } else {
             pressAnim.stop();

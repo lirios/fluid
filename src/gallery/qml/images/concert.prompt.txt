@@ -1,0 +1,3 @@
+Generated with the built-in image_gen tool on 2026-10-14.
+
+Use case: photorealistic-natural. Asset type: wide photograph used as the media area of a Qt Material 3 concert card. Create an original wide landscape photo of an outdoor music festival crowd at sunset, seen from behind, with colorful balloons floating above the audience, soft pink and lavender light, lively but relaxed atmosphere, natural photographic texture. Composition should crop well to a wide card banner. No text, logos, UI, card borders, or watermarks. Save as a project-ready image; this is the photo only.

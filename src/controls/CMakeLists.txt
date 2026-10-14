@@ -16,6 +16,7 @@ set(_sources
     cpp/tokens/badge.cpp cpp/tokens/badge.h
     cpp/tokens/button.cpp cpp/tokens/button.h
     cpp/tokens/buttongroup.cpp cpp/tokens/buttongroup.h
+    cpp/tokens/card.cpp cpp/tokens/card.h
     cpp/tokens/checkbox.cpp cpp/tokens/checkbox.h
     cpp/tokens/colordark.cpp cpp/tokens/colordark.h
     cpp/tokens/colorlight.cpp cpp/tokens/colorlight.h

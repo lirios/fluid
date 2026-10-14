@@ -162,7 +162,11 @@ Item {
                 draggedStateLayerOpacity: 0.16,
                 focusStateLayerOpacity: 0.1,
                 hoverStateLayerOpacity: 0.08,
-                pressedStateLayerOpacity: 0.1
+                pressedStateLayerOpacity: 0.1,
+                insetFocusIndicatorOuterStrokeInset: 0,
+                insetFocusIndicatorOuterStrokeWidth: 2,
+                insetFocusIndicatorInnerStrokeInset: 1,
+                insetFocusIndicatorInnerStrokeWidth: 3
             });
         }
 

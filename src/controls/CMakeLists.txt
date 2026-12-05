@@ -137,14 +137,14 @@ qt_install_qml_module(${LIBNAME})
 # Shaders
 # ------------------------------------------------------------
 set(_common_glsl
-    "${CMAKE_SOURCE_DIR}/assets/shaders/common.glsl"
-    "${CMAKE_SOURCE_DIR}/assets/shaders/sdf.glsl"
+    "${PROJECT_SOURCE_DIR}/assets/shaders/common.glsl"
+    "${PROJECT_SOURCE_DIR}/assets/shaders/sdf.glsl"
 )
 set(_shaders
-    "${CMAKE_SOURCE_DIR}/assets/shaders/default.vert"
-    "${CMAKE_SOURCE_DIR}/assets/shaders/ripple.frag"
-    "${CMAKE_SOURCE_DIR}/assets/shaders/shadow.vert"
-    "${CMAKE_SOURCE_DIR}/assets/shaders/shadow.frag"
+    "${PROJECT_SOURCE_DIR}/assets/shaders/default.vert"
+    "${PROJECT_SOURCE_DIR}/assets/shaders/ripple.frag"
+    "${PROJECT_SOURCE_DIR}/assets/shaders/shadow.vert"
+    "${PROJECT_SOURCE_DIR}/assets/shaders/shadow.frag"
 )
 set(_shader_options BATCHABLE OPTIMIZED)
 if(CMAKE_BUILD_TYPE MATCHES Debug)
@@ -157,7 +157,7 @@ qt_add_shaders(${LIBNAME} "shaders"
     PREFIX
         /Fluid
     BASE
-        "${CMAKE_SOURCE_DIR}"
+        "${PROJECT_SOURCE_DIR}"
     GLSL
         "300es,330"
         ${_shader_options}
@@ -165,7 +165,7 @@ qt_add_shaders(${LIBNAME} "shaders"
         ${_shaders}
 )
 foreach(file ${_shaders})
-    file(RELATIVE_PATH rel_path "${CMAKE_SOURCE_DIR}" "${file}")
+    file(RELATIVE_PATH rel_path "${PROJECT_SOURCE_DIR}" "${file}")
     set(output_file ".qsb/${rel_path}.qsb")
     add_custom_command(
         OUTPUT ${output_file}

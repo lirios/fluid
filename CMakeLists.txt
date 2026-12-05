@@ -53,7 +53,7 @@ message("QML_INSTALL_DIR: ${QML_INSTALL_DIR}")
 
 ## QML import path:
 if(NOT QML_IMPORT_PATH)
-    set(QML_IMPORT_PATH ${CMAKE_SOURCE_DIR}/bin CACHE STRING "" FORCE)
+    set(QML_IMPORT_PATH ${PROJECT_SOURCE_DIR}/bin CACHE STRING "" FORCE)
 endif()
 
 ## Install function for QML modules:

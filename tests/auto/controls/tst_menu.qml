@@ -603,6 +603,38 @@ TestCase {
                                  - label.mapToItem(item, 0, label.height / 2).y) < 0.5);
     }
 
+    function test_hidden_menu_item_collapses() {
+        const item = createTemporaryObject(standaloneMenuItemComponent, testCase);
+        verify(item);
+        const expectedHeight = item.implicitHeight;
+        compare(item.height, expectedHeight);
+        item.visible = false;
+        compare(item.height, 0);
+        item.visible = true;
+        compare(item.height, expectedHeight);
+    }
+
+    function test_hidden_menu_item_does_not_reserve_menu_space() {
+        const menu = createMenu();
+        verify(menu);
+        tryCompare(menu, "count", 3);
+        const item = menu.itemAt(1);
+        const itemHeight = item.implicitHeight;
+        const menuHeight = menu.implicitHeight;
+        verify(itemHeight > 0);
+
+        // Closed menus hide all their items, which must not collapse them.
+        compare(item.height, itemHeight);
+
+        menu.popup(testCase, 0, 0);
+        tryCompare(menu, "visible", true);
+        item.visible = false;
+        compare(item.height, 0);
+        tryCompare(menu, "implicitHeight", menuHeight - itemHeight);
+        item.visible = true;
+        compare(item.height, itemHeight);
+        tryCompare(menu, "implicitHeight", menuHeight);
+    }
     function test_menu_item_presentation_and_grouping_primitives() {
         const item = createTemporaryObject(standaloneMenuItemComponent, testCase);
         verify(item);

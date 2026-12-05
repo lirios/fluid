@@ -116,12 +116,15 @@ T.MenuItem {
             return menuItem.MD.Style.onTertiaryContainerColor;
         return menuItem.MD.Style.onSurfaceVariantColor;
     }
+    //! \internal Whether the item is hidden while its parent is shown, so it must not reserve space.
+    readonly property bool _collapsed: !visible && parent !== null && parent.visible
     //! \internal Opacity for enabled and disabled content.
     readonly property real _contentOpacity: enabled ? 1 : MD.Tokens.menu.disabledContentOpacity
 
     implicitWidth: Math.max(MD.Tokens.menu.minimumWidth,
                             implicitContentWidth + leftPadding + rightPadding)
-    implicitHeight: supportingText.length > 0
+    implicitHeight: _collapsed ? 0
+                    : supportingText.length > 0
                     ? Math.max(_vertical ? MD.Tokens.menu.verticalItemHeight
                                          : MD.Tokens.menu.itemHeight,
                                implicitContentHeight + topPadding + bottomPadding)

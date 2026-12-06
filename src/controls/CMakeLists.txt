@@ -144,6 +144,7 @@ set(_common_glsl
 set(_shaders
     "${PROJECT_SOURCE_DIR}/assets/shaders/default.vert"
     "${PROJECT_SOURCE_DIR}/assets/shaders/ripple.frag"
+    "${PROJECT_SOURCE_DIR}/assets/shaders/cardmask.frag"
     "${PROJECT_SOURCE_DIR}/assets/shaders/shadow.vert"
     "${PROJECT_SOURCE_DIR}/assets/shaders/shadow.frag"
 )

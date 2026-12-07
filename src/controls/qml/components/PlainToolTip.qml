@@ -5,7 +5,6 @@ pragma ComponentBehavior: Bound
 
 import Fluid as MD
 import "../core/UiMetrics.js" as UiMetrics
-import "../internal/MotionAnimation.js" as MotionAnimation
 
 import QtQuick
 import QtQuick.Templates as T
@@ -112,17 +111,17 @@ T.ToolTip {
             property: "scale"
             from: MD.Tokens.toolTip.closedScale
             to: 1
-            duration: MotionAnimation.expressiveFastSpatialDuration
+            duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
         }
         NumberAnimation {
             property: "opacity"
             from: 0
             to: 1
-            duration: MotionAnimation.expressiveFastEffectsDuration
+            duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
         }
     }
 
@@ -131,17 +130,17 @@ T.ToolTip {
             property: "scale"
             from: 1
             to: MD.Tokens.toolTip.closedScale
-            duration: MotionAnimation.expressiveFastSpatialDuration
+            duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
         }
         NumberAnimation {
             property: "opacity"
             from: 1
             to: 0
-            duration: MotionAnimation.expressiveFastEffectsDuration
+            duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
         }
     }
 }

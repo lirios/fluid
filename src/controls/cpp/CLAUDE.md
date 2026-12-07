@@ -52,8 +52,8 @@ light/dark getters must reference that palette instead of duplicating RGB litera
 factors, normalized constants, indices, and sentinels may remain in QML.
 
 Expose AndroidX motion easing as exact cubic-Bezier control points and springs as exact physical
-damping/stiffness values. Qt-specific `QEasingCurve` and duration approximations are private
-animation adapters, not Material system tokens.
+damping/stiffness values. Qt-specific `QEasingCurve` and duration approximations are animation
+adapters, not Material system tokens; keep them under `MD.Tokens.motion.animation`.
 
 ## APIs and verification
 

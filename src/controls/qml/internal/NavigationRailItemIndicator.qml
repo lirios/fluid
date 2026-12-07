@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Fluid as MD
 import "../core/UiMetrics.js" as UiMetrics
-import "MotionAnimation.js" as MotionAnimation
 
 /*!
     \class NavigationRailItemIndicator
@@ -52,9 +51,9 @@ Rectangle {
 
     Behavior on color {
         ColorAnimation {
-            duration: MotionAnimation.expressiveFastEffectsDuration
+            duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
         }
     }
 

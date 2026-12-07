@@ -7,7 +7,6 @@ import QtQuick
 import QtQuick.Templates as T
 import Fluid as MD
 import "../core/UiMetrics.js" as UiMetrics
-import "../internal/MotionAnimation.js" as MotionAnimation
 
 /*!
     \class FAB
@@ -196,8 +195,8 @@ T.ToolButton {
             NumberAnimation {
                 // qmllint disable unresolved-type
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
                 // qmllint enable unresolved-type
             }
         }
@@ -259,8 +258,8 @@ T.ToolButton {
             NumberAnimation {
                 // qmllint disable unresolved-type
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
-                duration: MotionAnimation.expressiveFastEffectsDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
                 // qmllint enable unresolved-type
             }
         }

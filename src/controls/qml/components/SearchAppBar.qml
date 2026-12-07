@@ -7,7 +7,6 @@ import QtQuick
 import QtQuick.Templates as T
 import Fluid as MD
 import "../core/UiMetrics.js" as UiMetrics
-import "../internal/MotionAnimation.js" as MotionAnimation
 
 /*!
     \class SearchAppBar
@@ -302,9 +301,9 @@ MD.BaseAppBar {
 
                 Behavior on color {
                     ColorAnimation {
-                        duration: MotionAnimation.expressiveFastEffectsDuration
+                        duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
                         easing.type: Easing.BezierSpline
-                        easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
+                        easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
                     }
                 }
 

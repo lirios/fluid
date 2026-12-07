@@ -7,7 +7,6 @@ import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Window
 import Fluid as MD
-import "../internal/MotionAnimation.js" as MotionAnimation
 
 /*!
     \class ModalNavigationRail
@@ -234,9 +233,9 @@ T.Control {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: MotionAnimation.expressiveFastEffectsDuration
+                    duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
+                    easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
                 }
             }
 
@@ -273,9 +272,9 @@ T.Control {
                 enabled: !dragHandler.active && !dragSettleAnimation.running
 
                 NumberAnimation {
-                    duration: MotionAnimation.expressiveFastSpatialDuration
+                    duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+                    easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
                 }
             }
 
@@ -322,8 +321,8 @@ T.Control {
         target: control
         property: "_dragOffset"
         to: 0
-        duration: MotionAnimation.expressiveFastSpatialDuration
+        duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+        easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
     }
 }

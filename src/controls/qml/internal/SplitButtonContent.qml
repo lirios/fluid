@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 import Fluid as MD
-import "MotionAnimation.js" as MotionAnimation
 
 Item {
     id: content
@@ -85,9 +84,9 @@ Item {
 
             Behavior on rotation {
                 NumberAnimation {
-                    duration: MotionAnimation.standardSpringDuration(MD.Tokens.motion.spring.standardFastSpatial)
+                    duration: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardFastSpatial).duration
                     easing.type: Easing.BezierSpline
-                    easing.bezierCurve: MotionAnimation.standardSpringCurve(MD.Tokens.motion.spring.standardFastSpatial)
+                    easing.bezierCurve: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardFastSpatial).bezierCurve
                 }
             }
         }

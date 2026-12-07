@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Fluid as MD
 import "../core/UiMetrics.js" as UiMetrics
-import "MotionAnimation.js" as MotionAnimation
 
 MD.ElevationRectangle {
     id: surface
@@ -63,9 +62,9 @@ MD.ElevationRectangle {
 
     Behavior on animatedInnerRadius {
         NumberAnimation {
-            duration: MotionAnimation.standardSpringDuration(MD.Tokens.motion.spring.standardFastSpatial)
+            duration: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardFastSpatial).duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.standardSpringCurve(MD.Tokens.motion.spring.standardFastSpatial)
+            easing.bezierCurve: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardFastSpatial).bezierCurve
         }
     }
 
@@ -82,9 +81,9 @@ MD.ElevationRectangle {
 
         Behavior on opacity {
             NumberAnimation {
-                duration: MotionAnimation.standardSpringDuration(MD.Tokens.motion.spring.standardFastEffects)
+                duration: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardFastEffects).duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.standardSpringCurve(MD.Tokens.motion.spring.standardFastEffects)
+                easing.bezierCurve: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardFastEffects).bezierCurve
             }
         }
     }

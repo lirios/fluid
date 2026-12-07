@@ -8,7 +8,6 @@ import QtQuick.Templates as T
 import QtQuick.Window
 import Fluid as MD
 import "../core/UiMetrics.js" as UiMetrics
-import "../internal/MotionAnimation.js" as MotionAnimation
 
 /*!
     \class NavigationRail
@@ -346,9 +345,9 @@ T.Container {
 
     Behavior on _layoutProgress {
         NumberAnimation {
-            duration: MotionAnimation.expressiveDefaultSpatialDuration
+            duration: MD.Tokens.motion.animation.expressiveDefaultSpatial.duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveDefaultSpatialCurve
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveDefaultSpatial.bezierCurve
         }
     }
 

@@ -5,7 +5,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Fluid as MD
-import "../internal/MotionAnimation.js" as MotionAnimation
 
 /*!
     \class SliderHandle
@@ -173,9 +172,9 @@ Item {
         Behavior on scale {
             NumberAnimation {
                 // qmllint disable unresolved-type
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
                 // qmllint enable unresolved-type
             }
         }
@@ -201,9 +200,9 @@ Item {
         Behavior on width {
             NumberAnimation {
                 // qmllint disable unresolved-type
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
                 // qmllint enable unresolved-type
             }
         }
@@ -211,9 +210,9 @@ Item {
         Behavior on height {
             NumberAnimation {
                 // qmllint disable unresolved-type
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
                 // qmllint enable unresolved-type
             }
         }

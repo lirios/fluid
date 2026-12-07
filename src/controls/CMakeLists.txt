@@ -102,9 +102,6 @@ set_source_files_properties(qml/core/Units.qml PROPERTIES
 set_source_files_properties(qml/core/Utils.qml PROPERTIES
     QT_QML_SINGLETON_TYPE TRUE
 )
-set_source_files_properties(qml/internal/MotionAnimation.js PROPERTIES
-    QT_QML_SKIP_QMLDIR_ENTRY TRUE
-)
 
 qt_add_qml_module(${LIBNAME}
     URI

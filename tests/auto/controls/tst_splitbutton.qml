@@ -8,7 +8,6 @@ import QtQuick.Controls as QQC
 import QtQuick.Templates as T
 import QtTest
 import Fluid as MD
-import "../../../src/controls/qml/internal/MotionAnimation.js" as MotionAnimation
 
 TestCase {
     id: testCase
@@ -119,7 +118,7 @@ TestCase {
         ];
     }
     function test_standardSpringCurveNativeContract(data) {
-        const curve = MotionAnimation.standardSpringCurve(data.spring);
+        const curve = MD.Tokens.motion.animation.fromSpring(data.spring).bezierCurve;
         verify(curve.length > 0);
         compare(curve.length % 6, 0);
         // QEasingCurve::BezierEase stores at most ten cubic segments internally.

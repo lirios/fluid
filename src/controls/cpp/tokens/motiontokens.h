@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QtCore/qlist.h>
 #include <QtCore/qobject.h>
 #include <QtQml/qqmlregistration.h>
 
@@ -144,8 +145,10 @@ struct MotionEasingTokens
     QML_ANONYMOUS
 
     Q_PROPERTY(Fluid::MotionEasingValue emphasized READ emphasized CONSTANT FINAL)
-    Q_PROPERTY(Fluid::MotionEasingValue emphasizedAccelerate READ emphasizedAccelerate CONSTANT FINAL)
-    Q_PROPERTY(Fluid::MotionEasingValue emphasizedDecelerate READ emphasizedDecelerate CONSTANT FINAL)
+    Q_PROPERTY(
+            Fluid::MotionEasingValue emphasizedAccelerate READ emphasizedAccelerate CONSTANT FINAL)
+    Q_PROPERTY(
+            Fluid::MotionEasingValue emphasizedDecelerate READ emphasizedDecelerate CONSTANT FINAL)
     Q_PROPERTY(Fluid::MotionEasingValue legacy READ legacy CONSTANT FINAL)
     Q_PROPERTY(Fluid::MotionEasingValue legacyAccelerate READ legacyAccelerate CONSTANT FINAL)
     Q_PROPERTY(Fluid::MotionEasingValue legacyDecelerate READ legacyDecelerate CONSTANT FINAL)
@@ -302,6 +305,70 @@ public:
 };
 
 /*!
+    \brief Duration and curve ready to be used with a Qt Quick animation.
+*/
+struct MotionAnimationValue
+{
+    Q_GADGET
+    QML_ANONYMOUS
+
+    Q_PROPERTY(int duration MEMBER duration CONSTANT FINAL)
+    Q_PROPERTY(QList<qreal> bezierCurve MEMBER bezierCurve CONSTANT FINAL)
+
+public:
+    int duration = 0;
+    QList<qreal> bezierCurve;
+};
+
+/*!
+    \brief Qt Quick animation adapters for Material Design 3 motion.
+
+    These are approximations for animations that cannot consume the physical
+    damping/stiffness values of the spring tokens directly, not Material system tokens.
+
+    \code{.qml}
+    NumberAnimation {
+        readonly property var motion: MD.Tokens.motion.animation.expressiveFastSpatial
+
+        duration: motion.duration
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: motion.bezierCurve
+    }
+    \endcode
+
+    Use fromSpring() to adapt a spring token:
+    \c MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardFastSpatial).
+*/
+struct MotionAnimationTokens
+{
+    Q_GADGET
+    QML_ANONYMOUS
+
+    Q_PROPERTY(Fluid::MotionAnimationValue expressiveDefaultSpatial READ expressiveDefaultSpatial
+                       CONSTANT FINAL)
+    Q_PROPERTY(Fluid::MotionAnimationValue expressiveFastSpatial READ expressiveFastSpatial CONSTANT
+                       FINAL)
+    Q_PROPERTY(Fluid::MotionAnimationValue expressiveFastEffects READ expressiveFastEffects CONSTANT
+                       FINAL)
+    Q_PROPERTY(Fluid::MotionAnimationValue expressiveSlowEffects READ expressiveSlowEffects CONSTANT
+                       FINAL)
+
+public:
+    MotionAnimationValue expressiveDefaultSpatial() const;
+    MotionAnimationValue expressiveFastSpatial() const;
+    MotionAnimationValue expressiveFastEffects() const;
+    MotionAnimationValue expressiveSlowEffects() const;
+
+    /*!
+        Approximates a unit-mass spring starting at rest. A damping ratio of 1 or more is
+        treated as critically damped. Returns a zero duration and an empty curve when
+        damping or stiffness are not positive.
+    */
+    Q_INVOKABLE Fluid::MotionAnimationValue
+    fromSpring(const Fluid::MotionSpringValue &spring) const;
+};
+
+/*!
     \brief Material Design 3 system motion tokens.
 
     For more information see the
@@ -317,6 +384,7 @@ struct MotionTokens
     Q_PROPERTY(Fluid::MotionDurationTokens duration READ duration CONSTANT FINAL)
     Q_PROPERTY(Fluid::MotionEasingTokens easing READ easing CONSTANT FINAL)
     Q_PROPERTY(Fluid::MotionSpringTokens spring READ spring CONSTANT FINAL)
+    Q_PROPERTY(Fluid::MotionAnimationTokens animation READ animation CONSTANT FINAL)
 
 public:
     constexpr MotionDurationTokens duration() const
@@ -328,6 +396,10 @@ public:
         return { };
     }
     constexpr MotionSpringTokens spring() const
+    {
+        return { };
+    }
+    constexpr MotionAnimationTokens animation() const
     {
         return { };
     }

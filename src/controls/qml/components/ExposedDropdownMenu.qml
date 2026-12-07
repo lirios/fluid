@@ -6,7 +6,6 @@ pragma ComponentBehavior: Bound
 import Fluid as MD
 import Fluid.Private as P
 import "../core/UiMetrics.js" as UiMetrics
-import "../internal/MotionAnimation.js" as MotionAnimation
 import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Window
@@ -605,12 +604,12 @@ T.ComboBox {
         bodySmallTypeScale: MD.Tokens.typescale.bodySmall
         supportingWrapMode: Text.Wrap
         supportingElide: Text.ElideRight
-        effectsDuration: MotionAnimation.expressiveFastEffectsDuration
-        slowEffectsDuration: MotionAnimation.expressiveSlowEffectsDuration
-        spatialDuration: MotionAnimation.expressiveFastSpatialDuration
-        effectsCurve: MotionAnimation.expressiveFastEffectsCurve
-        slowEffectsCurve: MotionAnimation.expressiveSlowEffectsCurve
-        spatialCurve: MotionAnimation.expressiveFastSpatialCurve
+        effectsDuration: MD.Tokens.motion.animation.expressiveFastEffects.duration
+        slowEffectsDuration: MD.Tokens.motion.animation.expressiveSlowEffects.duration
+        spatialDuration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
+        effectsCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
+        slowEffectsCurve: MD.Tokens.motion.animation.expressiveSlowEffects.bezierCurve
+        spatialCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
         leading: control._hasLeadingIcon ? exposedDropdownLeadingIcon : null
     }
 
@@ -713,17 +712,17 @@ T.ComboBox {
                 property: "scale"
                 from: MD.Tokens.menu.closedScale
                 to: 1
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
             }
             NumberAnimation {
                 property: "opacity"
                 from: 0
                 to: 1
-                duration: MotionAnimation.expressiveFastEffectsDuration
+                duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
             }
         }
 
@@ -732,17 +731,17 @@ T.ComboBox {
                 property: "scale"
                 from: 1
                 to: MD.Tokens.menu.closedScale
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
             }
             NumberAnimation {
                 property: "opacity"
                 from: 1
                 to: 0
-                duration: MotionAnimation.expressiveFastEffectsDuration
+                duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
             }
         }
     }

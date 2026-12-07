@@ -5,7 +5,6 @@ pragma ComponentBehavior: Bound
 
 import Fluid as MD
 import Fluid.Private as P
-import "../internal/MotionAnimation.js" as MotionAnimation
 import QtQuick
 import QtQuick.Templates as T
 
@@ -320,12 +319,12 @@ T.TextField {
         bodySmallTypeScale: MD.Tokens.typescale.bodySmall
         supportingWrapMode: Text.Wrap
         supportingElide: Text.ElideNone
-        effectsDuration: MotionAnimation.expressiveFastEffectsDuration
-        slowEffectsDuration: MotionAnimation.expressiveSlowEffectsDuration
-        spatialDuration: MotionAnimation.expressiveFastSpatialDuration
-        effectsCurve: MotionAnimation.expressiveFastEffectsCurve
-        slowEffectsCurve: MotionAnimation.expressiveSlowEffectsCurve
-        spatialCurve: MotionAnimation.expressiveFastSpatialCurve
+        effectsDuration: MD.Tokens.motion.animation.expressiveFastEffects.duration
+        slowEffectsDuration: MD.Tokens.motion.animation.expressiveSlowEffects.duration
+        spatialDuration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
+        effectsCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
+        slowEffectsCurve: MD.Tokens.motion.animation.expressiveSlowEffects.bezierCurve
+        spatialCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
         leading: control.leading
         trailing: control.trailing
     }

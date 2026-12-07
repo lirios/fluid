@@ -247,6 +247,30 @@ Item {
             }
         }
 
+        function test_motionAnimations() {
+            const animation = propertyValue(MD.Tokens.motion, "animation");
+            const expected = {
+                expressiveDefaultSpatial: [400, [0.38, 1.21, 0.22, 1, 1, 1]],
+                expressiveFastSpatial: [350, [0.42, 1.67, 0.21, 0.9, 1, 1]],
+                expressiveFastEffects: [150, [0.31, 0.94, 0.34, 1, 1, 1]],
+                expressiveSlowEffects: [300, [0.34, 0.88, 0.34, 1, 1, 1]]
+            };
+            for (const propertyName in expected) {
+                const value = animation[propertyName];
+                compare(value.duration, expected[propertyName][0], propertyName + ".duration");
+                compare(JSON.stringify(Array.from(value.bezierCurve)),
+                        JSON.stringify(expected[propertyName][1]), propertyName + ".bezierCurve");
+            }
+        }
+
+        function test_motionAnimationFromSpring() {
+            const spring = MD.Tokens.motion.spring.standardFastSpatial;
+            const value = MD.Tokens.motion.animation.fromSpring(spring);
+            compare(value.duration, 206);
+            compare(value.bezierCurve.length, 60);
+            compare(value.bezierCurve[59], 1);
+        }
+
         function test_legacyFlatPropertiesAreAbsent() {
             const oldProperties = [
                 "cornerRadiusNone", "cornerRadiusExtraSmall", "cornerRadiusSmall",

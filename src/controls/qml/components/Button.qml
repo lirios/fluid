@@ -3,7 +3,6 @@
 
 import QtQuick
 import Fluid as MD
-import "../internal/MotionAnimation.js" as MotionAnimation
 import Fluid.Private as P
 import "../core/UiMetrics.js" as UiMetrics
 
@@ -111,8 +110,8 @@ P.BaseButton {
                  && control.__buttonGroup.variant === control.__buttonGroup.__standardVariant
         NumberAnimation {
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-            duration: MotionAnimation.expressiveFastSpatialDuration
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+            duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
         }
     }
     Behavior on x {
@@ -120,8 +119,8 @@ P.BaseButton {
                  && control.__buttonGroup.variant === control.__buttonGroup.__standardVariant
         NumberAnimation {
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-            duration: MotionAnimation.expressiveFastSpatialDuration
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+            duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
         }
     }
 
@@ -367,32 +366,32 @@ P.BaseButton {
             enabled: !control.__buttonGroup || control.__buttonGroup.__geometryInitialized
             NumberAnimation {
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             }
         }
         Behavior on topRightRadius {
             enabled: !control.__buttonGroup || control.__buttonGroup.__geometryInitialized
             NumberAnimation {
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             }
         }
         Behavior on bottomLeftRadius {
             enabled: !control.__buttonGroup || control.__buttonGroup.__geometryInitialized
             NumberAnimation {
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             }
         }
         Behavior on bottomRightRadius {
             enabled: !control.__buttonGroup || control.__buttonGroup.__geometryInitialized
             NumberAnimation {
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             }
         }
 

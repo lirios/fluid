@@ -5,7 +5,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Fluid as MD
-import "MotionAnimation.js" as MotionAnimation
 import "../core/UiMetrics.js" as UiMetrics
 
 Rectangle {
@@ -38,17 +37,17 @@ Rectangle {
     Behavior on x {
         enabled: root.animationEnabled
         NumberAnimation {
-            duration: MotionAnimation.standardSpringDuration(MD.Tokens.motion.spring.standardDefaultSpatial)
+            duration: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardDefaultSpatial).duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.standardSpringCurve(MD.Tokens.motion.spring.standardDefaultSpatial)
+            easing.bezierCurve: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardDefaultSpatial).bezierCurve
         }
     }
     Behavior on width {
         enabled: root.animationEnabled
         NumberAnimation {
-            duration: MotionAnimation.standardSpringDuration(MD.Tokens.motion.spring.standardDefaultSpatial)
+            duration: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardDefaultSpatial).duration
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.standardSpringCurve(MD.Tokens.motion.spring.standardDefaultSpatial)
+            easing.bezierCurve: MD.Tokens.motion.animation.fromSpring(MD.Tokens.motion.spring.standardDefaultSpatial).bezierCurve
         }
     }
 }

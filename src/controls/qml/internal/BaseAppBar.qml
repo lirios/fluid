@@ -3,7 +3,6 @@
 
 pragma ComponentBehavior: Bound
 import Fluid as MD
-import "MotionAnimation.js" as MotionAnimation
 import "../core/UiMetrics.js" as UiMetrics
 
 import QtQuick
@@ -409,9 +408,9 @@ T.ToolBar {
 
         Behavior on color {
             ColorAnimation {
-                duration: MotionAnimation.expressiveFastEffectsDuration
+                duration: MD.Tokens.motion.animation.expressiveFastEffects.duration
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastEffectsCurve
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastEffects.bezierCurve
             }
         }
     }
@@ -573,8 +572,8 @@ T.ToolBar {
 
         target: control
         property: "_heightOffset"
-        duration: MotionAnimation.expressiveFastSpatialDuration
+        duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
+        easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
     }
 }

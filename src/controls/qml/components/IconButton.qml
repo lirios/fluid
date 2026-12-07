@@ -9,7 +9,6 @@ import Fluid as MD
 import "../internal" as Internal
 import "../core/BadgeContent.js" as BadgeContent
 import "../core/UiMetrics.js" as UiMetrics
-import "../internal/MotionAnimation.js" as MotionAnimation
 
 /*!
     \class IconButton
@@ -264,8 +263,8 @@ T.ToolButton {
                  && control.__buttonGroup.variant === control.__buttonGroup.__standardVariant
         NumberAnimation {
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-            duration: MotionAnimation.expressiveFastSpatialDuration
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+            duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
         }
     }
     Behavior on x {
@@ -273,8 +272,8 @@ T.ToolButton {
                  && control.__buttonGroup.variant === control.__buttonGroup.__standardVariant
         NumberAnimation {
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-            duration: MotionAnimation.expressiveFastSpatialDuration
+            easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+            duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
         }
     }
 
@@ -540,32 +539,32 @@ T.ToolButton {
             enabled: !control.__buttonGroup || control.__buttonGroup.__geometryInitialized
             NumberAnimation {
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             }
         }
         Behavior on topRightRadius {
             enabled: !control.__buttonGroup || control.__buttonGroup.__geometryInitialized
             NumberAnimation {
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             }
         }
         Behavior on bottomLeftRadius {
             enabled: !control.__buttonGroup || control.__buttonGroup.__geometryInitialized
             NumberAnimation {
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             }
         }
         Behavior on bottomRightRadius {
             enabled: !control.__buttonGroup || control.__buttonGroup.__geometryInitialized
             NumberAnimation {
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: MotionAnimation.expressiveFastSpatialCurve
-                duration: MotionAnimation.expressiveFastSpatialDuration
+                easing.bezierCurve: MD.Tokens.motion.animation.expressiveFastSpatial.bezierCurve
+                duration: MD.Tokens.motion.animation.expressiveFastSpatial.duration
             }
         }
 

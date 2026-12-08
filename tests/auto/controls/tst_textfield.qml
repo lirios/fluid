@@ -17,6 +17,10 @@ TestCase {
     visible: true
     when: windowShown
 
+    FontMetrics {
+        id: inputMetrics
+    }
+
     Component {
         id: fieldComponent
 
@@ -303,6 +307,14 @@ TestCase {
         compare(unlabeled.topPadding, 0);
     }
 
+    // Where the input text is actually laid out. TextInput.baselineOffset is
+    // not reliable, as it can ignore vertical alignment.
+    function inputBaseline(field) {
+        inputMetrics.font = field.font;
+        // positionToRectangle() does not include the top padding
+        return field.topPadding + field.positionToRectangle(0).y + inputMetrics.ascent;
+    }
+
     function test_input_decoration_baselines_data() {
         return [
             { "tag": "filled", "fieldStyle": MD.TextField.Filled },
@@ -330,9 +342,9 @@ TestCase {
         verify(prefix.visible);
         verify(suffix.visible);
         compare(prefix.mapToItem(field, 0, prefix.baselineOffset).y,
-                field.baselineOffset);
+                inputBaseline(field));
         compare(suffix.mapToItem(field, 0, suffix.baselineOffset).y,
-                field.baselineOffset);
+                inputBaseline(field));
         compare(field.leftPadding
                 - prefix.mapToItem(field, prefix.width, 0).x,
                 MD.Tokens.textField.prefixSuffixTextSpace);
@@ -346,7 +358,26 @@ TestCase {
         tryCompare(decoration, "placeholderOpacity", 1);
         verify(placeholder.visible);
         compare(placeholder.mapToItem(field, 0, placeholder.baselineOffset).y,
-                field.baselineOffset);
+                inputBaseline(field));
+    }
+
+    function test_placeholder_follows_input_text_data() {
+        return test_input_decoration_baselines_data();
+    }
+
+    function test_placeholder_follows_input_text(data) {
+        const field = createField(fieldComponent, {
+            "fieldStyle": data.fieldStyle,
+            "label": "",
+            "placeholderText": "Search",
+            "supportingText": ""
+        });
+        const placeholder = findChild(field, "textFieldPlaceholder");
+        verify(placeholder);
+        tryCompare(placeholder, "visible", true);
+
+        compare(placeholder.mapToItem(field, 0, placeholder.baselineOffset).y,
+                inputBaseline(field));
     }
 
     function test_hover_readonly_and_error_visual_states() {

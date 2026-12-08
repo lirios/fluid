@@ -499,6 +499,11 @@ T.ComboBox {
         }
     }
 
+    FontMetrics {
+        id: inputFontMetrics
+        font: field.font
+    }
+
     P.FieldDecoration {
         id: fieldDecoration
         objectName: "exposedDropdownFieldDecoration"
@@ -537,7 +542,9 @@ T.ComboBox {
         leadingSlotMinimumSize: control._leadingIconSize
         trailingSlotMinimumSize: 0
         inputCenterY: MD.Tokens.exposedDropdownMenu.fieldHeight / 2
-        inputBaselineY: field.baselineOffset
+        // Not baselineOffset: TextInput does not always update it for
+        // vertical alignment
+        inputBaselineY: field.cursorRectangle.y + inputFontMetrics.ascent
         alignInputDecorationsToBaseline: true
         leadingReservation: control._leadingReservation
         trailingReservation: control._trailingReservation

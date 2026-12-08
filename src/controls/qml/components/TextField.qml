@@ -220,6 +220,11 @@ T.TextField {
         sourceComponent: decoration.backgroundComponent
     }
 
+    FontMetrics {
+        id: inputFontMetrics
+        font: control.font
+    }
+
     P.FieldDecoration {
         id: decoration
         objectName: "textFieldDecoration"
@@ -256,7 +261,9 @@ T.TextField {
         leadingSlotMinimumSize: MD.Tokens.textField.iconTargetSize
         trailingSlotMinimumSize: MD.Tokens.textField.iconTargetSize
         inputCenterY: control._inputCenterY
-        inputBaselineY: control.baselineOffset
+        // Not baselineOffset: TextInput does not always update it for
+        // vertical alignment
+        inputBaselineY: control.cursorRectangle.y + inputFontMetrics.ascent
         alignInputDecorationsToBaseline: true
         leadingReservation: control._leadingBaseReservation
         trailingReservation: control._trailingBaseReservation

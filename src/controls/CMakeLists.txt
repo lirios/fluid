@@ -103,7 +103,7 @@ set_source_files_properties(qml/core/Utils.qml PROPERTIES
     QT_QML_SINGLETON_TYPE TRUE
 )
 
-qt_add_qml_module(${LIBNAME}
+liri_add_qml_module(${LIBNAME}
     URI
         Fluid
     VERSION
@@ -120,16 +120,13 @@ qt_add_qml_module(${LIBNAME}
         QtQuick
         QtQuick.Templates
         #Fluid.Private
-    #CLASS_NAME FluidPlugin
-    #NO_GENERATE_PLUGIN_SOURCE
+    INSTALL_QML_SOURCE_DIR
+        qml
 )
 
 # Install library
 install(TARGETS ${LIBNAME}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-
-# Install QML module
-qt_install_qml_module(${LIBNAME})
 
 # ------------------------------------------------------------
 # Shaders

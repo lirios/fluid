@@ -68,7 +68,7 @@ if(LINUX AND NOT ANDROID)
     )
 endif()
 
-qt_add_qml_module(${LIBNAME}
+liri_add_qml_module(${LIBNAME}
     URI
         Fluid.Private
     VERSION
@@ -84,11 +84,10 @@ qt_add_qml_module(${LIBNAME}
     DEPENDENCIES
         QtQuick
         QtQuick.Templates
+    INSTALL_QML_SOURCE_DIR
+        qml
 )
 
 # Install library
 install(TARGETS ${LIBNAME}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-
-# Install QML module
-qt_install_qml_module(${LIBNAME})

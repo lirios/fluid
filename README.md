@@ -33,19 +33,22 @@ On Linux you also need:
  * [wayland](https://gitlab.freedesktop.org/wayland/wayland) >= 1.15
  * [qtwayland](http://code.qt.io/cgit/qt/qtwayland.git)
 
-The following modules and their dependencies are required:
+Build dependencies include the following.
 
  * [cmake](https://gitlab.kitware.com/cmake/cmake) >= 3.25.0
+ * [cmake-shared](https://github.com/lirios/cmake-shared) for building the QML modules
 
 ## Build
 
 You can perform a standalone build opening `CMakeLists.txt` with QtCreator,
 but make sure `cmake` is [set up correctly](https://doc.qt.io/qtcreator/creator-project-cmake.html).
 
+For a standalone build, place `cmake-shared` next to Fluid or set
+`CMAKE_MODULE_PATH` to the directory containing `LiriAddQmlModule.cmake`.
+
 You can also build from command line:
 
 ```sh
-git submodule update --init
 mkdir build
 cd build
 cmake -DCMAKE_INSTALL_PREFIX=/path/to/prefix ..
@@ -55,16 +58,15 @@ make install # use sudo if necessary
 
 Replace `/path/to/prefix` to your installation prefix.
 Default is `/usr/local`.
+Set `CMAKE_INSTALL_QMLDIR` to customize the QML module directory. CMake resolves
+relative values against the configured install prefix. Use `DESTDIR` to stage
+the installation with this absolute QML path.
 
 You can also append the following options to the `cmake` command:
 
- * `-DFLUID_USE_SYSTEM_LCS:BOOL=ON`: Use a system-wide copy of LiriCMakeShared.
  * `-DFLUID_WITH_DOCUMENTATION:BOOL=ON`: Build the Doxygen documentation.
  * `-DFLUID_WITH_DEMO:BOOL=OFF`: Do not build the demo application.
  * `-DFLUID_WITH_QML_MODULES:BOOL=OFF`: Do not build QML modules.
-
-If `cmake-shared` is not installed and `-DFLUID_USE_SYSTEM_LCS:BOOL=ON` is
-passed to `cmake`, the build will fail without finding `LiriSetup`.
 
 The `cmake` arguments above can also be specified when building on QtCreator,
 as explained in [this guide](https://doc.qt.io/qtcreator/creator-build-settings.html).

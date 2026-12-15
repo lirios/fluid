@@ -309,10 +309,17 @@ T.ToolBar {
             overflowMenu.addAction(action);
     }
 
+    //! \internal Reflows once more after the pending changes. Unlike Qt.callLater(),
+    //! a timer dies with a bar that is destroyed in the meantime.
+    property Timer _reflowTimer: Timer {
+        interval: 0
+        onTriggered: control._reflowActions()
+    }
+
     //! \internal
     function _scheduleReflow() {
         _reflowActions();
-        Qt.callLater(() => control._reflowActions());
+        _reflowTimer.restart();
     }
 
     //! \internal

@@ -155,12 +155,16 @@ T.Menu {
         _surfaceGroups = groups;
     }
 
-    //! \internal Coalesces delegate-driven regrouping without retaining a destroyed menu.
+    //! \internal Coalesces delegate-driven regrouping without retaining a destroyed menu:
+    //! unlike Qt.callLater(), a timer dies with it.
+    property Timer _surfaceUpdateTimer: Timer {
+        interval: 0
+        onTriggered: control._updateSurfaceGroups()
+    }
+
+    //! \internal
     function _scheduleSurfaceUpdate() {
-        Qt.callLater(() => {
-            if (control)
-                control._updateSurfaceGroups();
-        });
+        _surfaceUpdateTimer.restart();
     }
 
     //! \internal Identifies built-in menu content primitives without relying on object names.

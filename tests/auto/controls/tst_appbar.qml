@@ -354,6 +354,17 @@ TestCase {
         tryCompare(bar, "overflowVisible", false);
     }
 
+    function test_wrapped_title_grows_by_whole_lines() {
+        const bar = createAppBar({
+            width: 480,
+            variant: MD.AppBar.MediumFlexible,
+            title: "First\nSecond",
+            titleMaximumLineCount: 2
+        });
+        tryCompare(bar, "implicitHeight", MD.Tokens.appBar.mediumFlexibleContainerHeight
+                   + MD.Tokens.typescale.headlineMedium.lineHeight);
+    }
+
     function test_exit_until_collapsed_scroll() {
         const wrapper = createTemporaryObject(scrollComponent, testCase);
         verify(wrapper);

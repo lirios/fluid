@@ -170,6 +170,8 @@ MD.BaseAppBar {
             // title column. The latter changes width as collapsedFraction
             // changes, so using its implicit height to calculate expandedHeight
             // would make the container height depend on itself.
+            // Only the line count is used: a font taller than the line height of
+            // its type scale must not make the container taller than specified.
             MD.Label {
                 id: expandedTitleMetrics
 
@@ -199,7 +201,7 @@ MD.BaseAppBar {
             Binding {
                 target: control
                 property: "_expandedTextHeight"
-                value: expandedTitleMetrics.implicitHeight + (control._hasSubtitle ? control._expandedGap + expandedSubtitleMetrics.implicitHeight : 0)
+                value: Math.max(1, expandedTitleMetrics.lineCount) * control._expandedTitleLineHeight + (control._hasSubtitle ? control._expandedGap + Math.max(1, expandedSubtitleMetrics.lineCount) * control._expandedSubtitleLineHeight : 0)
             }
 
             Binding {

@@ -37,7 +37,7 @@ set_target_properties(${LIBNAME} PROPERTIES
     AUTOUIC ON
 )
 # Card helpers preserve native ItemDelegate interaction and cancel its presses.
-find_package(Qt6 6.12 REQUIRED COMPONENTS QuickTemplates2Private)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS QuickTemplates2Private)
 
 target_link_libraries(${LIBNAME}
     PRIVATE

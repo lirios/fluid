@@ -43,8 +43,10 @@ if(FLUID_WITH_QML_MODULES)
     # This is an acknowledged Qt-version tie.
     set(QT_NO_PRIVATE_MODULE_WARNING ON)
 
+    set(QT_MIN_VERSION 6.12)
+
     ## Find Qt:
-    find_package(Qt6 6.12
+    find_package(Qt6 ${QT_MIN_VERSION}
         REQUIRED
         COMPONENTS
             Core
@@ -62,15 +64,15 @@ if(FLUID_WITH_QML_MODULES)
         # GuiPrivate is supposed to be automatically found when finding Gui per
         # https://doc.qt.io/qt-6/qtguiprivate-module.html#details, but on Arch
         # Linux it is packaged differently.
-        find_package(Qt6 6.12 REQUIRED COMPONENTS GuiPrivate)
+        find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS GuiPrivate)
     endif()
 
     if(BUILD_TESTING)
-        find_package(Qt6 6.12 OPTIONAL_COMPONENTS QuickTest)
+        find_package(Qt6 ${QT_MIN_VERSION} OPTIONAL_COMPONENTS QuickTest)
     endif()
     
     ## Standard project setup:
-    qt_standard_project_setup(REQUIRES 6.12)
+    qt_standard_project_setup(REQUIRES ${QT_MIN_VERSION})
 
     ## Qt policies:
     if(QT_KNOWN_POLICY_QTP0004)

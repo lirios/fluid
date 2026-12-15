@@ -122,11 +122,11 @@ TestCase {
         const first = list.itemAtIndex(0);
         const middle = list.itemAtIndex(1);
         const last = list.itemAtIndex(2);
-        verify(first._first);
-        verify(!first._last);
-        verify(!middle._first && !middle._last);
-        verify(last._last);
-        verify(!last._first);
+        verify(first.first);
+        verify(!first.last);
+        verify(!middle.first && !middle.last);
+        verify(last.last);
+        verify(!last.first);
         const shape = MD.Tokens.listItem.selectedContainerExpressiveShape;
         tryCompare(first.background, "topLeftRadius", shape.topLeft);
         tryCompare(first.background, "bottomLeftRadius", 0);
@@ -141,8 +141,34 @@ TestCase {
         list.model = 1;
         tryCompare(list, "count", 1);
         const only = list.itemAtIndex(0);
-        tryVerify(() => only._first && only._last);
+        tryVerify(() => only.first && only.last);
         tryCompare(only.background, "topLeftRadius", shape.topLeft);
         tryCompare(only.background, "bottomLeftRadius", shape.bottomLeft);
+    }
+
+    function test_boundaries_outside_a_view() {
+        const item = createTemporaryObject(itemComponent, testCase, { segmented: true });
+        verify(item);
+        verify(!item.first && !item.last);
+        const shape = MD.Tokens.listItem.selectedContainerExpressiveShape;
+        item.first = true;
+        tryCompare(item.background, "topLeftRadius", shape.topLeft);
+        tryCompare(item.background, "bottomLeftRadius", 0);
+        compare(item.topInset, 0);
+        compare(item.bottomInset, MD.Tokens.listItem.segmentedGap);
+        item.last = true;
+        tryCompare(item.background, "bottomLeftRadius", shape.bottomLeft);
+        compare(item.bottomInset, 0);
+    }
+
+    function test_highlighted() {
+        const item = createTemporaryObject(itemComponent, testCase);
+        verify(item);
+        tryCompare(item.background, "topLeftRadius", 0);
+        item.highlighted = true;
+        const shape = MD.Tokens.listItem.selectedContainerExpressiveShape;
+        tryCompare(item.background, "topLeftRadius", shape.topLeft);
+        tryCompare(item.background, "bottomRightRadius", shape.bottomRight);
+        tryCompare(item.background, "color", item.MD.Style.secondaryContainerColor);
     }
 }

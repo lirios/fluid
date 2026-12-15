@@ -12,6 +12,9 @@ import "../core/UiMetrics.js" as UiMetrics
     \class ListItem
     \brief A Material Design 3 list item with leading, content, and trailing slots.
 
+    Set \c highlighted to mark the selected item of a list, such as the page shown
+    next to it.
+
     A list item is composed of three slots: leading, content, and trailing.  The
     content slot is required and contains a label plus optional overline and
     supporting text.  The leading and trailing slots are optional and accept
@@ -85,32 +88,21 @@ T.ItemDelegate {
     property bool segmented: false
 
     /*!
-        \internal
+        \brief Whether this item is the first of its group.
 
-        This property indicates whether this item is the first in the list,
-        for the purpose of applying rounded corners in segmented style.
-
-        ListView does not provide built-in attached properties for first/last,
-        so we define our own read-only properties that check the view and index.
-
-        This is safe to use even if the ListItem is not in a ListView,
-        since it checks for view !== null before accessing the index.
+        It rounds the top corners in segmented style. The default follows the
+        position in a ListView. Set it, together with \l last, to group items
+        outside a ListView, for example in a column.
     */
-    readonly property bool _first: ListView.view !== null && DelegateModel.itemsIndex === 0
+    property bool first: ListView.view !== null && DelegateModel.itemsIndex === 0
 
     /*!
-        \internal
+        \brief Whether this item is the last of its group.
 
-        This property indicates whether this item is the last in the list,
-        for the purpose of applying rounded corners in segmented style.
-
-        ListView does not provide built-in attached properties for first/last,
-        so we define our own read-only properties that check the view and index.
-
-        This is safe to use even if the ListItem is not in a ListView,
-        since it checks for view !== null before accessing the index.
+        It rounds the bottom corners in segmented style. The default follows the
+        position in a ListView.
     */
-    readonly property bool _last: ListView.view !== null && DelegateModel.itemsIndex === ListView.view.count - 1
+    property bool last: ListView.view !== null && DelegateModel.itemsIndex === ListView.view.count - 1
 
     QtObject {
         id: internal
@@ -129,8 +121,8 @@ T.ItemDelegate {
     rightPadding: MD.Tokens.listItem.trailingSpace
     spacing: MD.Tokens.listItem.betweenSpace
 
-    topInset: control.segmented && !control._first ? MD.Tokens.listItem.segmentedGap : 0
-    bottomInset: control.segmented && !control._last ? MD.Tokens.listItem.segmentedGap : 0
+    topInset: control.segmented && !control.first ? MD.Tokens.listItem.segmentedGap : 0
+    bottomInset: control.segmented && !control.last ? MD.Tokens.listItem.segmentedGap : 0
 
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
@@ -144,10 +136,14 @@ T.ItemDelegate {
     QtObject {
         id: _state
 
-        property color containerColor: control.segmented ? control.MD.Style.surfaceContainerColor : control.MD.Style.surfaceColor
-        property color labelColor: control.MD.Style.onSurfaceColor
-        property color overlineColor: control.MD.Style.onSurfaceVariantColor
-        property color supportingTextColor: control.MD.Style.onSurfaceVariantColor
+        property color containerColor: {
+            if (control.highlighted)
+                return control.MD.Style.secondaryContainerColor;
+            return control.segmented ? control.MD.Style.surfaceContainerColor : control.MD.Style.surfaceColor;
+        }
+        property color labelColor: control.highlighted ? control.MD.Style.onSecondaryContainerColor : control.MD.Style.onSurfaceColor
+        property color overlineColor: control.highlighted ? control.MD.Style.onSecondaryContainerColor : control.MD.Style.onSurfaceVariantColor
+        property color supportingTextColor: control.highlighted ? control.MD.Style.onSecondaryContainerColor : control.MD.Style.onSurfaceVariantColor
         property color stateLayerColor: "transparent"
         property real stateLayerOpacity: 0.0
         property real contentOpacity: 1.0
@@ -332,22 +328,18 @@ T.ItemDelegate {
             return MD.Tokens.listItem.oneLineContainerHeight;
         }
 
-        topLeftRadius: control.segmented && control._first
-                       ? UiMetrics.resolveShapeRadius(
-                             MD.Tokens.listItem.selectedContainerExpressiveShape.topLeft,
-                             width, height) : 0
-        topRightRadius: control.segmented && control._first
-                        ? UiMetrics.resolveShapeRadius(
-                              MD.Tokens.listItem.selectedContainerExpressiveShape.topRight,
-                              width, height) : 0
-        bottomLeftRadius: control.segmented && control._last
-                          ? UiMetrics.resolveShapeRadius(
-                                MD.Tokens.listItem.selectedContainerExpressiveShape.bottomLeft,
-                                width, height) : 0
-        bottomRightRadius: control.segmented && control._last
-                           ? UiMetrics.resolveShapeRadius(
-                                 MD.Tokens.listItem.selectedContainerExpressiveShape.bottomRight,
-                                 width, height) : 0
+        topLeftRadius: control.highlighted || (control.segmented && control.first)
+            ? UiMetrics.resolveShapeRadius(MD.Tokens.listItem.selectedContainerExpressiveShape.topLeft, width, height)
+            : 0
+        topRightRadius: control.highlighted || (control.segmented && control.first)
+            ? UiMetrics.resolveShapeRadius(MD.Tokens.listItem.selectedContainerExpressiveShape.topRight, width, height)
+            : 0
+        bottomLeftRadius: control.highlighted || (control.segmented && control.last)
+            ? UiMetrics.resolveShapeRadius(MD.Tokens.listItem.selectedContainerExpressiveShape.bottomLeft, width, height)
+            : 0
+        bottomRightRadius: control.highlighted || (control.segmented && control.last)
+            ? UiMetrics.resolveShapeRadius(MD.Tokens.listItem.selectedContainerExpressiveShape.bottomRight, width, height)
+            : 0
 
         color: _state.containerColor
 

@@ -225,4 +225,36 @@ GalleryPage {
             }
         }
     }
+
+    GalleryCard {
+        gridColumns: page.columns
+        title: qsTr("Selection in a group")
+
+        Column {
+            id: group
+
+            property int selected: 0
+
+            width: parent.width
+
+            Repeater {
+                id: rows
+
+                model: [qsTr("Inbox"), qsTr("Sent"), qsTr("Archive")]
+
+                delegate: MD.ListItem {
+                    required property int index
+                    required property string modelData
+
+                    width: group.width
+                    segmented: true
+                    first: index === 0
+                    last: index === rows.count - 1
+                    highlighted: group.selected === index
+                    text: modelData
+                    onClicked: group.selected = index
+                }
+            }
+        }
+    }
 }
